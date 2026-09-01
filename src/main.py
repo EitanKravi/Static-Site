@@ -1,9 +1,8 @@
-import textnode
-
+from textnode import TextNode, TextType
 
 def main():
-    text_type = textnode.TextType.LINK
-    text_node= textnode.TextNode("This is some anchor text", text_type, "https://www.boot.dev")
+    text_type = TextType.LINK
+    text_node= TextNode("This is some anchor text", text_type, "https://www.boot.dev")
     print(text_node)
 
 
