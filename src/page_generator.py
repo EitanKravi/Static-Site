@@ -15,7 +15,7 @@ def create_file(contact: str, dest_path: str) -> None:
         f.write(contact)
 
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(from_path: str, template_path: str, dest_path: str, basepath: str = "/") -> None:
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     # start reading from_path file and template_path file
@@ -32,14 +32,17 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
 
         # adding the title and the html code to template and from template to dest_path
 
-        added_title_template = title.join(template.split("{{ Title }}"))
+        added_title_template = title.join(template.split("{{ Title }}", 1))
 
-        full_html_code = html_code.join(added_title_template.split("{{ Content }}"))
+        full_html_code = html_code.join(added_title_template.split("{{ Content }}", 1))
 
-        create_file(full_html_code, dest_path)
+        html_code_href_added = full_html_code.replace('href="/', f'href="{basepath}')
+        html_code_src_added = html_code_href_added.replace('src="/', f'src="{basepath}')
+
+        create_file(html_code_src_added, dest_path)
 
 
-def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str) -> None:
+def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir_path: str, basepath: str = "/") -> None:
     files_dirs_list = os.listdir(path=dir_path_content)
 
     for file_dir in files_dirs_list:
@@ -48,7 +51,7 @@ def generate_pages_recursive(dir_path_content: str, template_path: str, dest_dir
         dest_file_path_html = Path(dest_file_path).with_suffix(".html")
 
         if os.path.isfile(file_dir_path):
-            generate_page(file_dir_path, template_path, dest_file_path_html)
+            generate_page(file_dir_path, template_path, dest_file_path_html, basepath)
         else:
-            generate_pages_recursive(file_dir_path, template_path, dest_file_path)
+            generate_pages_recursive(file_dir_path, template_path, dest_file_path, basepath)
 
