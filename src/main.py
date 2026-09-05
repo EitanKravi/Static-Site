@@ -1,9 +1,21 @@
-from textnode import TextNode, TextType
+import os
+import shutil
+from copystatic import copy_files_in_dir
+from page_generator import generate_pages_recursive
+
 
 def main():
-    text_type = TextType.LINK
-    text_node= TextNode("This is some anchor text", text_type, "https://www.boot.dev")
-    print(text_node)
+    working_directory = "./static"
+    coped_directory = "./public"
+
+    if os.path.exists(coped_directory):
+        shutil.rmtree(coped_directory)
+
+    copy_files_in_dir(working_directory, coped_directory)
+
+    generate_pages_recursive("./content", "./template.html", coped_directory)
+
+
 
 
 if __name__ == "__main__":
